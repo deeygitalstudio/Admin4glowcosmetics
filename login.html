@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin</title>
+  <link rel="icon" type="image/png" href="image/logo2.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -18,33 +19,34 @@
     <div class="bg-white w-[350px] max-w-md p-6 rounded-lg shadow-lg">
     <!-- Modal Header -->
     <div class="text-center border-b pb-3">
+    <a href="./index.html" class="text-pink-600 font-bold text-gray-800"><img class="w-[80px] mx-auto h-[80px]" alt="" src="./image/logo2.png"></a>
       <h2 class="text-lg font-semibold title">Sign Up</h2>
     </div>
 
     <!-- Modal Body -->
     <div class="mt-4">
      <div class="mb-2 log">
-    <label class="block text-sm font-medium text-gray-600">Username</label>
+    <label class="block text-sm font-bold text-gray-600">Username</label>
     <input type="text" id="name" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter Username">
   </div>
      <div class="mb-2">
-    <label class="block text-sm font-medium text-gray-600">Email</label>
+    <label class="block text-sm font-bold text-gray-600">Email</label>
     <input type="email" id="email" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter email">
   </div>
      <div>
-    <label class="block text-sm font-medium text-gray-600">Password</label>
+    <label class="block text-sm font-bold text-gray-600">Password</label>
     <input type="password" id="password" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter password">
   </div>
-  <p class="flex items-end hidden justify-end text-xs mt-1 cursor-pointer for">Forget Password</pv>
+  <p class="flex items-end hidden justify-end text-xs mt-1 text-bold cursor-pointer for">Forget Password</pv>
     <div>
-   <p class="loginn text-sm mt-1">Already have an account? <span class="login cursor-pointer">Login</span> </p>
-   <p class="sign hidden text-sm mt-1">Don't have an account? <span class="signn cursor-pointer">Sign Up</span> </p>
+   <p class="loginn text-sm mt-1">Already have an account?  <span class="login text-[#8B3450] font-bold cursor-pointer"> Login</span> </p>
+   <p class="sign hidden text-sm mt-1">Don't have an account? <span class="signn text-[#8B3450] font-bold cursor-pointer">Sign Up</span> </p>
     </div>
     </div>
 
     <!-- Modal Footer -->
     <div class="mt-4 flex justify-end space-x-2">
-      <button id="register" class="px-4 w-full py-2 bg-[#8B3450]  text-white rounded">register</button>
+      <button id="register" class="px-4 w-full py-2 bg-[#8B3450]  text-white rounded">Register</button>
     </div>
   </div>
 
@@ -121,7 +123,7 @@
     if(titleEl.textContent === "Login"){
       logEl.classList.remove('hidden') 
       titleEl.textContent = "Sign Up"
-      registerEl.textContent = "register"
+      registerEl.textContent = "Register"
       loginnEl.classList.remove('hidden')
        signEl.classList.add('hidden')
         forEl.classList.add('hidden')
@@ -172,7 +174,7 @@
 
   // Register Event Listener
   registerEl.addEventListener('click', async () => {
-    if(registerEl.textContent === "register"){
+    if(registerEl.textContent === "Register"){
         const nameEl = document.getElementById('name').value.trim();
     const emailEl = document.getElementById('email').value.trim();
     const passwordEl = document.getElementById('password').value.trim();
