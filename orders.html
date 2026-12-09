@@ -67,7 +67,9 @@
                     <th class="px-4 py-2">User Name</th>
                     <th class="px-4 py-2">User Email</th>
                     <th class="px-4 py-2">Total Amount</th>
-                    <th class="px-4 py-2">Status</th>
+                    <th class="px-4 py-2">Delivery</th>
+                    <th class="px-4 py-2">Payment Status</th>
+                    <th class="px-4 py-2">Delivery Status</th>
                     <th class="px-4 py-2">Actions</th>
             </tr>
         </thead>
@@ -202,6 +204,7 @@ async function fetchOrders() {
                         <td class="px-4 py-2">${userName}</td>
                         <td class="px-4 py-2">${userEmail}</td>
                         <td class="px-4 py-2">₦${order.totalAmount}</td>
+                        <td class="px-4 py-2">${order.shippingAddress}</td>
                         <td class="px-4 py-2">
                             <select class="status-dropdown border px-2 py-1 rounded" 
                                 data-user-id="${userId}" 
@@ -211,6 +214,9 @@ async function fetchOrders() {
                                 <option value="Payment Not Received" ${order.status === "Payment Not Received" ? "selected" : ""}>Payment Not Received</option>
                             </select>
                         </td>
+                        <td class="px-4 py-2">
+                          ${order.customerReceived ? "Confirmed" : "Not confirmed"}
+                          </td>
                           <td class="px-4 py-2">
                         <button class="delete-btn  text-white px-3 py-1 rounded" data-user-id="${userId}" data-order-id="${orderId}">
                             🗑️
