@@ -50,7 +50,7 @@
   <a href="#" class="text-gray-600 hover:text-blue-500">Shop</a>
   <a href="#" class="text-gray-600 hover:text-blue-500">About</a>
   <a href="#" class="text-gray-600 hover:text-blue-500">Contact</a>
-  <button class="bg-[#8B3450] text-white cursor-pointer px-7 py-2 rounded hover:bg-[#D2759D]">Login</button>
+   <a id="login-button" class="bg-[#8B3450] text-white cursor-pointer hidden lg:flex  px-7 py-2 rounded hover:bg-[#D2759D]" href="/login.html">Login</a>
 </div>
 
 
@@ -64,10 +64,11 @@
         <thead>
             <tr class="bg-[#8B3450] text-white uppercase text-sm leading-normal">
                 <th class="px-4 py-2">Order ID</th>
-                    <th class="px-4 py-2">User Name</th>
-                    <th class="px-4 py-2">User Email</th>
-                    <th class="px-4 py-2">Total Amount</th>
+                    <th class="px-4 py-2">Name</th>
+                    <th class="px-4 py-2">Email</th>
+                    <th class="px-4 py-2">Amount</th>
                     <th class="px-4 py-2">Delivery</th>
+                    <th class="px-4 py-2">Whatsapp Nos</th>
                     <th class="px-4 py-2">Payment Status</th>
                     <th class="px-4 py-2">Delivery Status</th>
                     <th class="px-4 py-2">Actions</th>
@@ -200,12 +201,13 @@ async function fetchOrders() {
                 // Step 3: Append orders to the table
                 ordersTable.innerHTML += `
                     <tr class="border-b text-center">
-                        <td class="px-4 py-2">${orderId}</td>
-                        <td class="px-4 py-2">${userName}</td>
-                        <td class="px-4 py-2">${userEmail}</td>
-                        <td class="px-4 py-2">₦${order.totalAmount}</td>
-                        <td class="px-4 py-2">${order.shippingAddress}</td>
-                        <td class="px-4 py-2">
+                        <td class="px-4 font-semibold py-2">${orderId}</td>
+                        <td class="px-4 font-semibold py-2">${userName}</td>
+                        <td class="px-4 font-semibold py-2">${userEmail}</td>
+                        <td class="px-4 font-semibold py-2">₦${order.totalAmount}</td>
+                        <td class="px-4 font-semibold py-2">${order.shippingAddress}</td>
+                        <td class="px-4 font-semibold py-2">${order.WhatsapNumber}</td>
+                        <td class="px-4 py-2 font-semibold">
                             <select class="status-dropdown border px-2 py-1 rounded" 
                                 data-user-id="${userId}" 
                                 data-order-id="${orderId}">
@@ -214,12 +216,22 @@ async function fetchOrders() {
                                 <option value="Payment Not Received" ${order.status === "Payment Not Received" ? "selected" : ""}>Payment Not Received</option>
                             </select>
                         </td>
-                        <td class="px-4 py-2">
-                          ${order.customerReceived ? "Confirmed" : "Not confirmed"}
-                          </td>
-                          <td class="px-4 py-2">
-                        <button class="delete-btn  text-white px-3 py-1 rounded" data-user-id="${userId}" data-order-id="${orderId}">
-                            🗑️
+
+                       <td class="px-4 py-2 font-semibold">
+  <select
+    class="delivery-dropdown  border px-2 py-1 rounded"
+    data-user-id="${userId}"
+    data-order-id="${orderId}"
+    ${order.status !== "Payment Confirmed" ? "disabled" : ""}
+  >
+    <option value="Processing" ${order.deliveryStatus === "Processing" || !order.deliveryStatus ? "selected" : ""}>Processing</option>
+    <option value="In Transit" ${order.deliveryStatus === "In Transit" ? "selected" : ""}>In Transit</option>
+    <option value="Delivered" ${order.deliveryStatus === "Delivered" ? "selected" : ""}>Delivered</option>
+  </select>
+</td>
+                          <td class="px-4 font-semibold py-2">
+                        <button class="delete-btn  text-red-600 px-3 py-1 rounded" data-user-id="${userId}" data-order-id="${orderId}">
+                            Delete 🗑️
                         </button>
                     </td>
                     </tr>
@@ -238,7 +250,17 @@ async function fetchOrders() {
                 const userId = event.target.getAttribute("data-user-id");
                 const orderId = event.target.getAttribute("data-order-id");
 
-                await updateOrderStatus(userId, orderId, selectedStatus);
+                const saved = await updateOrderStatus(userId, orderId, selectedStatus);
+
+if (saved) {
+  const deliveryDropdown = event.target
+    .closest("tr")
+    ?.querySelector(".delivery-dropdown");
+
+  if (deliveryDropdown) {
+    deliveryDropdown.disabled = selectedStatus !== "Payment Confirmed";
+  }
+}
             });
         });
 
@@ -247,6 +269,56 @@ async function fetchOrders() {
         alert("Error fetching orders. Check console for details.");
     }
 }
+
+// document.querySelectorAll(".delivery-dropdown").forEach((dropdown) => {
+//   dropdown.addEventListener("change", async (event) => {
+//     const select = event.target;
+
+//     try {
+//       await updateDoc(
+//         doc(db, `users/${select.dataset.userId}/orders/${select.dataset.orderId}`),
+//         { deliveryStatus: select.value }
+//       );
+//     } catch (error) {
+//       console.error("Could not update delivery status:", error);
+//       Swal.fire("Error", "Could not update delivery status.", "error");
+//     }
+//   });
+// });
+
+document.getElementById("orders-table").addEventListener("change", async (event) => {
+  const select = event.target.closest(".delivery-dropdown");
+  if (!select) return;
+
+  const userId = select.dataset.userId;
+  const orderId = select.dataset.orderId;
+  const newStatus = select.value;
+
+  select.disabled = true;
+
+  try {
+    await updateDoc(
+      doc(db, `users/${userId}/orders/${orderId}`),
+      { deliveryStatus: newStatus }
+    );
+
+    Swal.fire({
+      icon: "success",
+      title: "Delivery status saved",
+      text: `Status updated to "${newStatus}"`,
+      toast: true,
+      position: "top-end",
+      showConfirmButton: false,
+      timer: 2000
+    });
+  } catch (error) {
+    console.error("Could not save delivery status:", error);
+    await fetchOrders(); // Reload the saved value in the dropdown
+    Swal.fire("Error", error.message || "Could not save delivery status.", "error");
+  } finally {
+    select.disabled = false;
+  }
+});  
 
 
 
@@ -335,6 +407,7 @@ async function updateOrderStatus(userId, orderId, newStatus) {
         await updateDoc(orderRef, {
             status: newStatus
         });
+        return true; // Indicate that the update was successful
 
          Swal.fire({
           icon: "success",
@@ -359,6 +432,7 @@ async function updateOrderStatus(userId, orderId, newStatus) {
           timer: 3000,
           timerProgressBar: true,
         });
+        return false; // Indicate that the update failed
     }
 }
 

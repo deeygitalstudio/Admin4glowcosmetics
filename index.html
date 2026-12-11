@@ -215,8 +215,8 @@ onAuthStateChanged(auth, async (user) => {
                   <td class="border p-2">${product.type}</td>
                   <td class="border p-2">${product.category}</td>
                   <td class="border p-2">
-                      <a href="update.html?id=${id}" class="text-green-500 cursor-pointer">✏️</a>
-                      <button onclick="deleteProduct(${id})" data-id="${id}" class="text-red-500 ml-2 cursor-pointer delete-btn">🗑️</button>
+                      <a href="update.html?id=${id}" class="text-green-500 cursor-pointer">Edit ✏️</a>
+                      <button onclick="deleteProduct(${id})" data-id="${id}" class="text-red-500 ml-2 cursor-pointer delete-btn">Delete 🗑️</button>
                   </td>
               </tr>
           `;
