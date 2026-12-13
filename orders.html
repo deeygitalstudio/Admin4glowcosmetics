@@ -64,10 +64,11 @@
         <thead>
             <tr class="bg-[#8B3450] text-white uppercase text-sm leading-normal">
                 <th class="px-4 py-2">Order ID</th>
-                    <th class="px-4 py-2">Name</th>
+                    <th class="px-4 py-2">Name on Account</th>
                     <th class="px-4 py-2">Email</th>
                     <th class="px-4 py-2">Amount</th>
-                    <th class="px-4 py-2">Delivery</th>
+                    <th class="px-4 py-2">Items purchased</th>
+                    <th class="px-4 py-2">Delivery Location</th>
                     <th class="px-4 py-2">Whatsapp Nos</th>
                     <th class="px-4 py-2">Payment Status</th>
                     <th class="px-4 py-2">Delivery Status</th>
@@ -175,7 +176,15 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
-
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
 
 
 async function fetchOrders() {
@@ -198,13 +207,21 @@ async function fetchOrders() {
                 const order = orderDoc.data();
                 const orderId = orderDoc.id;
 
+                const itemsHtml = (order.cartItems || []).map((item) => {
+  const name = item.name || item.productName || item.title || item.id || "Item";
+  const quantity = Number(item.quantity) || 1;
+
+  return `${escapeHtml(name)} × ${escapeHtml(quantity)}`;
+}).join("<br>") || "No item details saved";
+
                 // Step 3: Append orders to the table
                 ordersTable.innerHTML += `
                     <tr class="border-b text-center">
                         <td class="px-4 font-semibold py-2">${orderId}</td>
-                        <td class="px-4 font-semibold py-2">${userName}</td>
+                        <td class="px-4 font-semibold py-2">${order.bankName}</td>
                         <td class="px-4 font-semibold py-2">${userEmail}</td>
                         <td class="px-4 font-semibold py-2">₦${order.totalAmount}</td>
+                        <td class="px-4 py-2 font-semibold">${itemsHtml}</td>
                         <td class="px-4 font-semibold py-2">${order.shippingAddress}</td>
                         <td class="px-4 font-semibold py-2">${order.WhatsapNumber}</td>
                         <td class="px-4 py-2 font-semibold">
